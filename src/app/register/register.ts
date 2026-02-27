@@ -1,17 +1,20 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatSliderModule } from '@angular/material/slider';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-import { MatBadgeModule } from '@angular/material/badge';
+import { MatSliderModule } from '@angular/material/slider';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatSelectModule } from '@angular/material/select';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatDialogModule, MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatCardModule } from '@angular/material/card';
-import { MatBottomSheetModule, MatBottomSheet, MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-register',
@@ -21,109 +24,95 @@ import { MatBottomSheetModule, MatBottomSheet, MatBottomSheetRef, MAT_BOTTOM_SHE
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    FormsModule,
+    MatChipsModule,
+    MatIconModule,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatRadioModule,
-    MatSliderModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatBadgeModule,
-    MatCardModule,
-    MatBottomSheetModule
-  ]
+    MatSliderModule,
+    MatSlideToggleModule,
+    MatSelectModule,
+    MatDialogModule,
+    MatCardModule
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]   // Fixes unknown element errors
 })
 export class RegisterComponent {
 
-  constructor(private bottomSheet: MatBottomSheet) {}
+  darkMode = false;
+  maxDate = new Date(2006, 11, 31);
 
-  hidden = false;
-  minSkillLevel = 1;
-  maxSkillLevel = 10;
-  submitted = false;
-
-  userName = '';
-  email = '';
-  password = '';
-  gender = '';
-  birthDate!: Date;
-  address = '';
-  angularSkillLevel = 5;
+  skillsList = ['Angular', 'React', 'Vue', 'NodeJS', 'Svelte', 'TypeScript'];
 
   formdata = new FormGroup({
-    userName: new FormControl('', Validators.required),
+    fullName: new FormControl('', Validators.required),
     email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.minLength(8)]),
-    gender: new FormControl('', Validators.required),
+    password: new FormControl('', [
+      Validators.required,
+      Validators.pattern('^[A-Za-z][A-Za-z0-9]{7,}$')
+    ]),
     birthDate: new FormControl(null, Validators.required),
-    address: new FormControl(''),
-    angularSkillLevel: new FormControl(5)
+    ticketType: new FormControl('', Validators.required),
+    skills: new FormControl<string[]>([], Validators.required)
   });
 
-  toggleBadgeVisibility() {
-    this.hidden = !this.hidden;
+  constructor(private dialog: MatDialog) {}
+
+  toggleDarkMode() {
+    this.darkMode = !this.darkMode;
+    document.body.classList.toggle('dark-mode', this.darkMode);
   }
 
-  openBottomSheet() {
-    const ref = this.bottomSheet.open(ShareSheetComponent, {
-      ariaLabel: 'File options',
-      data: {
-        title: 'File Received',
-        message: 'You received cat-picture.jpeg'
-      }
-    });
-
-    ref.afterDismissed().subscribe(() => {
-      console.log('Bottom sheet dismissed');
-    });
+  addSkill(skill: string) {
+    const skillsControl = this.formdata.get('skills') as FormControl<string[]>;
+    const skills = skillsControl.value ?? [];
+    if (!skills.includes(skill)) {
+      skillsControl.setValue([...skills, skill]);
+    }
   }
 
-  onClickSubmit(data: any) {
-    this.submitted = true;
+  removeSkill(skill: string) {
+    const skillsControl = this.formdata.get('skills') as FormControl<string[]>;
+    const skills = skillsControl.value ?? [];
+    skillsControl.setValue(skills.filter(s => s !== skill));
+  }
 
-    this.userName = data.userName;
-    this.email = data.email;
-    this.password = data.password;
-    this.gender = data.gender;
-    this.birthDate = data.birthDate;
-    this.address = data.address;
-    this.angularSkillLevel = data.angularSkillLevel;
-
+  submit() {
     if (this.formdata.valid) {
-      console.log("Form Submitted!", this.formdata.value);
-    } else {
-      console.log("Form not valid");
+      this.dialog.open(ConfirmationDialogComponent, { data: this.formdata.value });
     }
   }
 }
 
 
-/* ================= BOTTOM SHEET COMPONENT ================= */
+/* ================= DIALOG COMPONENT ================= */
 
 @Component({
-  selector: 'app-share-sheet',
+  selector: 'confirmation-dialog',
   standalone: true,
   template: `
-    <div style="padding:20px">
-      <h3>{{ data.title }}</h3>
-      <p>{{ data.message }}</p>
-
-      <button mat-raised-button color="primary" (click)="close()">
-        Close
-      </button>
-    </div>
+    <h2 mat-dialog-title>Registration Successful!</h2>
+    <mat-dialog-content>
+      <p>Thank you {{ data.fullName }} for registering.</p>
+      <p>Email: {{ data.email }}</p>
+      <p>Ticket Type: {{ data.ticketType }}</p>
+      <p>Skills: {{ data.skills.join(', ') }}</p>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-raised-button color="primary" (click)="close()">Close</button>
+    </mat-dialog-actions>
   `,
-  imports: [CommonModule, MatButtonModule]
+  imports: [CommonModule, MatDialogModule, MatButtonModule]
 })
-export class ShareSheetComponent {
-
+export class ConfirmationDialogComponent {
   constructor(
-    private bottomSheetRef: MatBottomSheetRef<ShareSheetComponent>,
-    @Inject(MAT_BOTTOM_SHEET_DATA) public data: any
+    private dialogRef: MatDialogRef<ConfirmationDialogComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: any
   ) {}
-
   close() {
-    this.bottomSheetRef.dismiss();
+    this.dialogRef.close();
   }
 }
