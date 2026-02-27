@@ -1,0 +1,15 @@
+.form-container {
+  max-width: 600px;
+  margin: 40px auto;
+}
+
+mat-form-field {
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+mat-radio-group {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+}

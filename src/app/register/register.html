@@ -1,0 +1,129 @@
+<div class="form-container">
+
+  <mat-card>
+    <h2>Registration Form</h2>
+
+    <form [formGroup]="formdata" (ngSubmit)="onClickSubmit(formdata.value)">
+
+      <!-- USERNAME -->
+      <mat-form-field appearance="fill">
+        <mat-label>Username</mat-label>
+        <input matInput formControlName="userName">
+        <mat-error *ngIf="formdata.controls['userName'].invalid">
+          Username is required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- EMAIL -->
+      <mat-form-field appearance="fill">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email">
+        <mat-error *ngIf="formdata.controls['email'].invalid">
+          Valid email required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- PASSWORD -->
+      <mat-form-field appearance="fill">
+        <mat-label>Password</mat-label>
+        <input matInput type="password" formControlName="password">
+        <mat-error *ngIf="formdata.controls['password'].invalid">
+          Minimum 8 characters required
+        </mat-error>
+      </mat-form-field>
+
+      <!-- RADIO GROUP -->
+      <label id="gender-label">Gender</label>
+      <mat-radio-group aria-labelledby="gender-label" formControlName="gender">
+        <mat-radio-button value="male">Male</mat-radio-button>
+        <mat-radio-button value="female">Female</mat-radio-button>
+        <mat-radio-button value="other">Other</mat-radio-button>
+      </mat-radio-group>
+
+      <!-- ADDRESS -->
+      <mat-form-field appearance="fill">
+        <mat-label>Address</mat-label>
+        <input matInput formControlName="address">
+      </mat-form-field>
+
+      <!-- DATE PICKER -->
+      <mat-form-field appearance="fill">
+        <mat-label>Birth Date</mat-label>
+        <input matInput [matDatepicker]="picker" formControlName="birthDate">
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker #picker></mat-datepicker>
+      </mat-form-field>
+
+      <!-- SLIDER -->
+      <div>
+        <label>
+          Angular Skill Level:
+          {{ formdata.get('angularSkillLevel')?.value }}
+        </label>
+
+        <mat-slider [min]="minSkillLevel" [max]="maxSkillLevel" step="1" discrete>
+          <input matSliderThumb formControlName="angularSkillLevel">
+        </mat-slider>
+      </div>
+
+      <br>
+
+      <!-- BADGE EXAMPLES -->
+      <div matBadge="4" matBadgeOverlap="false">
+        Text with Badge
+      </div>
+
+      <br>
+
+      <button mat-raised-button
+              color="accent"
+              matBadge="8"
+              matBadgePosition="before"
+              matBadgeDescription="Unread messages">
+        Action Button
+      </button>
+
+      <br><br>
+
+      <button mat-raised-button
+              color="warn"
+              matBadge="7"
+              [matBadgeHidden]="hidden"
+              (click)="toggleBadgeVisibility()"
+              matBadgeDescription="Toggle notifications">
+        Toggle Badge
+      </button>
+
+      <br><br>
+
+      <!-- BOTTOM SHEET BUTTON -->
+      <button mat-raised-button color="primary" type="button"
+              (click)="openBottomSheet()">
+        Open Bottom Sheet
+      </button>
+
+      <br><br>
+
+      <!-- SUBMIT -->
+      <button mat-raised-button color="primary"
+              type="submit"
+              [disabled]="!formdata.valid">
+        Submit
+      </button>
+
+    </form>
+  </mat-card>
+
+  <!-- DISPLAY SUBMITTED DATA -->
+  <div *ngIf="submitted">
+    <p>
+      Username: {{ userName }} <br>
+      Email: {{ email }} <br>
+      Gender: {{ gender }} <br>
+      Address: {{ address }} <br>
+      Birth Date: {{ birthDate | date:'shortDate' }} <br>
+      Angular Skill Level: {{ angularSkillLevel }}
+    </p>
+  </div>
+
+</div>
